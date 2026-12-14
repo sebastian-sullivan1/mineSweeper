@@ -1,7 +1,5 @@
 import java.util.Random;
 
-
-
 public class Model {
     private int rows;
     private int cols;
@@ -39,7 +37,7 @@ public class Model {
         if (isValid(row, col) && !revealed[row][col] && !gameOver) {
             flagged[row][col] = !flagged[row][col];
         } else {
-            System.out.println("Invalid coordinates or cell already revealed.");
+            System.out.println("Invalid coordinates/cell already revealed.");
         }
     }
 
@@ -68,15 +66,18 @@ public class Model {
         }
 
         revealed[row][col] = true;
-
-        // Hit a mine
+        
+        /*
+        Hit a mine
+        */
         if (grid[row][col] == -1) {
             gameOver = true;
             gameWon = false;
             return;
         }
-
-        // Auto-reveal surrounding cells if empty (no adjacent mines)
+        /*
+            Auto-reveal surrounding cells if empty (no adjacent mines)
+        */
         if (grid[row][col] == 0) {
             for (int dr = -1; dr <= 1; dr++) {
                 for (int dc = -1; dc <= 1; dc++) {
@@ -108,7 +109,7 @@ public class Model {
         while (minesPlaced < numMines) {
             int row = (int) (Math.random() * rows);
             int col = (int) (Math.random() * cols);
-            if (grid[row][col] != -1) { // -1 represents a mine
+            if (grid[row][col] != -1) { /* -1 represents a mine */
                 grid[row][col] = -1;
                 minesPlaced++;
             }

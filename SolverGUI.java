@@ -2,6 +2,7 @@ import javax.swing.*;
 import java.awt.*;
 import java.awt.event.FocusAdapter;
 import java.awt.event.FocusEvent;
+import java.util.ArrayList;
 
 public class SolverGUI extends JFrame {
     private JPanel gridPanel;
@@ -12,6 +13,8 @@ public class SolverGUI extends JFrame {
     private int currentN = 0;
     private int[][] holdingOutPut;
     private boolean set;
+    private boolean mines[][];
+    private JTextField mineInput;
 
     public SolverGUI() {
         setTitle("Grid Solver");
@@ -26,6 +29,10 @@ public class SolverGUI extends JFrame {
         topPanel.add(new JLabel("Grid Size (N):"));
         sizeInput = new JTextField("4", 4);
         topPanel.add(sizeInput);
+
+        topPanel.add(new JLabel("Number of mines:"));
+        mineInput = new JTextField("20",2);
+        topPanel.add(mineInput);
 
         JButton generateBtn = new JButton("Generate Grid");
         generateBtn.addActionListener(e -> generateGrid());
@@ -61,9 +68,11 @@ public class SolverGUI extends JFrame {
                 if(cellTouched[i][j]){
                     try{
                     holdingOutPut[i][j]=Integer.parseInt(gridCells[i][j].getText().trim());
-                    }catch (Exception e) {}
+                    }catch (Exception e) {
+                        holdingOutPut[i][j]=10;
+                    }
                 }else{
-                    holdingOutPut[i][j]=9;
+                    holdingOutPut[i][j]=10;
                 }
             }
         }
@@ -93,7 +102,7 @@ public class SolverGUI extends JFrame {
             currentN = n;
             gridPanel.removeAll();
             gridPanel.setLayout(new GridLayout(n, n, 2, 2));
-            
+            mines=new boolean[n][n];
             gridCells = new JTextField[n][n];
             cellTouched = new boolean[n][n];
 
@@ -101,7 +110,7 @@ public class SolverGUI extends JFrame {
                 for (int c = 0; c < n; c++) {
                     final int row = r;
                     final int col = c;
-
+                
                     JTextField cell = new JTextField();
                     cell.setHorizontalAlignment(JTextField.CENTER);
                     cell.setFont(new Font("SansSerif", Font.PLAIN, 18));
@@ -136,6 +145,12 @@ public class SolverGUI extends JFrame {
 
     private void executeSolve() {
         if (currentN == 0 || gridCells == null) return;
+        for(int i=0;i<gridCells.length;i++){
+            for(int j=0;j<gridCells[i].length;j++){
+                if(!gridCells[i][j].getBackground().equals(Color.RED))
+                    gridCells[i][j].setBackground(Color.white);;
+            }
+        }
 
         int[][] board = getBoard();
 
@@ -144,25 +159,17 @@ public class SolverGUI extends JFrame {
                 gridCells[r][c].setBackground(Color.WHITE);
             }
         }
-        Point target = Run.findCoords(board);
+        ArrayList<MinePoint> target = Run.findCoords(board,mines,Integer.parseInt(mineInput.getText().trim()));
 
-        if (target == null) {
-            statusLabel.setText("No target coordinates found.");
-            return;
-        }
-
-        if (target.x < 0 || target.x >= currentN || target.y < 0 || target.y >= currentN) {
-            statusLabel.setText("Target coordinates (" + target.x + ", " + target.y + ") are out of bounds.");
-            return;
-        }
-        set=false;
-        gridCells[target.x][target.y].setBackground(Color.YELLOW);
-        statusLabel.setText("Click on X: " + target.x + ", Y: " + target.y);
-        for(int i=0;i<gridCells.length;i++){
-            for(int j=0;j<gridCells[i].length;j++){
-                gridCells[i][j]=new JTextField();
+        for(int i=0;i<target.size();i++){
+            if(target.get(i).isMine){
+                gridCells[target.get(i).x][target.get(i).y].setBackground(Color.RED);
+                mines[target.get(i).x][target.get(i).y]=true;
+            }else{
+                gridCells[target.get(i).x][target.get(i).y].setBackground(Color.YELLOW);
             }
         }
+        set=false;
     }
 
     public static void main(String[] args) {
